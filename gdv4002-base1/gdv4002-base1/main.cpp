@@ -5,18 +5,23 @@
 #include <bitset>
 #include <math.h>
 #include "Emitter.h"
+#include "glPrint.h"
 
 
 // Function prototypes
-
-void myUpdateScene(GLFWwindow* window, double tDelta);
 void mykeyboardhandler(GLFWwindow*, int, int, int, int);
 void deleteSnowFlakes(GLFWwindow* window, double tDelta);
+void myRender(GLFWwindow* window);
 
 // Global Variables
 
 std::bitset<5>keys{ 0x0 };
 glm::vec2 gravity = glm::vec2(0.0f, -0.5f);
+
+// text variables
+
+GLuint myFontNormal = 0;
+GLuint myFontUnderline = 0;
 
 
 int main(void) {
@@ -30,6 +35,14 @@ int main(void) {
 		fprintf(stderr, "Cannot setup game window!!!\n");
 		return initResult; // exit if setup failed
 	}
+
+	myFontNormal = glBuildFont(L"Consolas", 24);
+	myFontUnderline = glBuildFont(L"Aptos", 24, GLFONT_STYLE::BOLD | GLFONT_STYLE::UNDERLINE);
+
+	// setup rendering properties
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDepthFunc(GL_ALWAYS);
 
 	//
 	// Setup game scene objects here
@@ -62,6 +75,7 @@ int main(void) {
 	listGameObjectKeys();
 	listObjectCounts();
 	setUpdateFunction(deleteSnowFlakes, false);
+	
 
 	// Enter main loop - this handles update and render calls
 	engineMainLoop();
@@ -126,6 +140,17 @@ void deleteSnowFlakes(GLFWwindow* window, double tDelta)
 
 	for (int i = 0; i < snowflakes.objectCount; i++)
 	{
-		deleteObject(snowflakes.objectArray[i]);
+		if (snowflakes.objectArray[i]->position.y < -(getViewplaneHeight() / 2.0f))
+		{
+			deleteObject(snowflakes.objectArray[i]);
+		}
 	}
+}
+
+void myRender(GLFWwindow* window)
+{
+	glSetCurrentFont(myFontUnderline);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glRasterPos2f(0.0f, 0.0f);
+	glPrint("WHATS UP NIGHT CITY!");
 }

@@ -33,7 +33,7 @@ Emitter::Emitter(glm::vec2 initPosition, glm::vec2 initSize, float emitTimeInter
 
 	spriteDist = uniform_int_distribution<int>(0, 7);
 	normDist = uniform_real_distribution<float>(-1.0f, 1.0f);
-	massDist = uniform_real_distribution<float>(0.005f, 0.08f);
+	massDist = uniform_real_distribution<float>(0.08f, 0.8f);
 	scaleDist = uniform_real_distribution<float>(0.1f, 0.5f);
 }
 
@@ -67,5 +67,7 @@ void Emitter::update(double tDelta)
 		}
 
 		particleNumber++;
+
+		addObject(key.c_str(), s1);
 	}
 }
