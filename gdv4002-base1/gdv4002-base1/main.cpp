@@ -4,12 +4,14 @@
 #include "Enemy.h"
 #include <bitset>
 #include <math.h>
+#include "Emitter.h"
 
 
 // Function prototypes
 
 void myUpdateScene(GLFWwindow* window, double tDelta);
 void mykeyboardhandler(GLFWwindow*, int, int, int, int);
+void deleteSnowFlakes(GLFWwindow* window, double tDelta);
 
 // Global Variables
 
@@ -50,12 +52,16 @@ int main(void) {
 	addObject("enemy2", enemy2);
 	addObject("enemy3", enemy3);
 
+	Emitter* emitter = new Emitter(glm::vec2(0.0f, getViewplaneHeight() / 2.0f * 1.2f), glm::vec2(getViewplaneWidth() / 2.0f, 0.0f), 0.05f);
+	addObject("emitter", emitter);
+
 	//
 	// Set callback functions
 	// 
 	setKeyboardHandler(mykeyboardhandler);
 	listGameObjectKeys();
 	listObjectCounts();
+	setUpdateFunction(deleteSnowFlakes, false);
 
 	// Enter main loop - this handles update and render calls
 	engineMainLoop();
@@ -111,5 +117,15 @@ void mykeyboardhandler(GLFWwindow* window, int key, int scancode, int action, in
 			keys[key::D] = false;
 			break;
 		}
+	}
+}
+
+void deleteSnowFlakes(GLFWwindow* window, double tDelta)
+{
+	GameObjectCollection snowflakes = getObjectCollection("snowflake");
+
+	for (int i = 0; i < snowflakes.objectCount; i++)
+	{
+		deleteObject(snowflakes.objectArray[i]);
 	}
 }
